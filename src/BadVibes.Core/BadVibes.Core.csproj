@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BadVibes.Core has no dependency on vatSys. It holds the data model, message text,
+    storage and all windows, so that it can be built, tested and rendered for the
+    documentation screenshots on any Windows machine (and in CI) without vatSys.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>BadVibes.Core</RootNamespace>
+    <AssemblyName>BadVibes.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BadVibes.Core.Tests" />
+  </ItemGroup>
+
+</Project>

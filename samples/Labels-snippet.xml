@@ -1,0 +1,15 @@
+<!--
+  Example only. Do not replace your Labels.xml with this file.
+  Add the LABEL_ITEM_BADVIBES line to the DataLine that has LABEL_ITEM_WARNING,
+  in the Normal and Extended labels of your profile.
+-->
+<Label Type="Normal" MaximumWidth="11" LabelRectangle="Default">
+  <DataLine>
+    <Item Type="LABEL_ITEM_CPROMPT" Colour="CFLHighlight" LeftClick="" MiddleClick="Label_CPrompt" RightClick="" />
+    <Item Type="LABEL_ITEM_RWY" Colour="" LeftClick="Label_Runway" MiddleClick="" RightClick="" />
+    <Item Type="LABEL_ITEM_EMERG" Colour="Emergency" BackgroundColour="Warning" LeftClick="" MiddleClick="Label_Emerg" RightClick="" />
+    <Item Type="LABEL_ITEM_WARNING" Colour="Warning" P1_BackgroundColour="Emergency" LeftClick="" MiddleClick="Label_Warning" RightClick="" />
+    <Item Type="LABEL_ITEM_BADVIBES" LeftPadding="1" />
+  </DataLine>
+  <!-- The other DataLines of your label do not change. -->
+</Label>

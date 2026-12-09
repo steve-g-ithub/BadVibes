@@ -1,0 +1,12 @@
+<!--
+  Example only. Do not replace your Strips.xml with this file.
+  Add the STRIP_BADVIBES line after the FlightRules item in each strip layout of your profile.
+-->
+<StripLayoutLine>
+  <StripItems>
+    <StripItem Type="Callsign" LeftClick="Label_ACID_Menu" MiddleClick="Strip_Extend" RightClick="Label_SAR_Popup" MaxLength="8" MinLength="8" FontSize="Large"/>
+    <StripItem Type="CPDLCStatus" LeftClick="Label_CPDLC_Editor" MinLength="1"/>
+    <StripItem Type="FlightRules"/>
+    <StripItem Type="STRIP_BADVIBES" MinLength="3"/>
+  </StripItems>
+</StripLayoutLine>

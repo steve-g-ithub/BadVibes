@@ -1,0 +1,295 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace BadVibes.Core.UI
+{
+    /// <summary>What the controller chose to do on the wallop form.</summary>
+    public enum WallopFormChoice
+    {
+        Cancel,
+        Wallop,
+        SaveDraft,
+
+        /// <summary>Education case: no supervisor, send the facts to the VATSIM Pilot Feedback System.</summary>
+        PilotFeedback,
+    }
+
+    /// <summary>The form that records a new wallop: callsign, reason, detail and actions taken.</summary>
+    public sealed class WallopForm : Form
+    {
+
+        private readonly TextBox _callsign;
+        private readonly List<RadioButton> _reasonButtons = new List<RadioButton>();
+        private readonly TextBox _detail;
+        private readonly Label _detailLabel;
+        private readonly Dictionary<ActionsTaken, CheckBox> _actions = new Dictionary<ActionsTaken, CheckBox>();
+        private readonly TextBox _preview;
+        private readonly Label _count;
+        private readonly Label _error;
+        private readonly WallopRecord _record;
+
+        public WallopForm(WallopRecord record)
+        {
+            _record = record?.Clone() ?? new WallopRecord();
+            Theme.ApplyForm(this, "BadVibes - Wallop");
+
+            var layout = new TableLayoutPanel
+            {
+                ColumnCount = 1,
+                Dock = DockStyle.Fill,
+                Padding = new Padding(14, 12, 14, 0),
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.ContentWidth));
+
+           // Callsign and flight data.
+            layout.Controls.Add(Theme.Label("Callsign"));
+            var callsignRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            _callsign = Theme.TextBox();
+            _callsign.Name = "callsign";
+            _callsign.Width = 140;
+            _callsign.CharacterCasing = CharacterCasing.Upper;
+            _callsign.Text = _record.Callsign ?? string.Empty;
+            _callsign.TextChanged += (s, e) => UpdatePreview();
+            _callsign.KeyDown += (s, e) =>
+            {
+                // Enter leaves the callsign box, so the next number key selects a reason.
+                if (e.KeyCode != Keys.Enter) return;
+                ActiveControl = _actions[ActionsTaken.InstructionRepeated];
+                e.SuppressKeyPress = true;
+            };
+            var flightInfo = Theme.Label(FlightInfoText(_record), Theme.Text.Info);
+            flightInfo.Margin = new Padding(10, 6, 0, 0);
+            flightInfo.Name = "flightInfo";
+            callsignRow.Controls.Add(_callsign);
+            callsignRow.Controls.Add(flightInfo);
+            layout.Controls.Add(callsignRow);
+
+            // Reasons.
+            layout.Controls.Add(Theme.Label("Reason and Code of Conduct section: press 1 to 9, or 0 for Other"));
+            var grid = new TableLayoutPanel { Name = "reasons", ColumnCount = 2, AutoSize = true, Margin = new Padding(0), Width = Theme.ContentWidth };
+            foreach (var reason in WallopReason.All)
+            {
+                string coc = reason.CocSection == null ? string.Empty : reason.CocSection + "  ";
+                var b = Theme.ReasonButton(reason.Shortcut + "   " + coc + reason.Label);
+                b.Name = "reason_" + reason.Code;
+                b.Tag = reason;
+                b.Width = Theme.ContentWidth / 2 - 6;
+                b.Checked = string.Equals(_record.ReasonCode, reason.Code, StringComparison.OrdinalIgnoreCase);
+                b.CheckedChanged += (s, e) => { if (((RadioButton)s).Checked) OnReasonChanged(); };
+                _reasonButtons.Add(b);
+                grid.Controls.Add(b);
+            }
+
+            layout.Controls.Add(grid);
+
+            // Detail.
+            _detailLabel = Theme.Label("Detail (optional)");
+            layout.Controls.Add(_detailLabel);
+            _detail = Theme.TextBox();
+            _detail.Name = "detail";
+            _detail.Width = Theme.ContentWidth;
+            _detail.Text = _record.Detail ?? string.Empty;
+            _detail.TextChanged += (s, e) => UpdatePreview();
+            layout.Controls.Add(_detail);
+
+            // Actions taken.
+            layout.Controls.Add(Theme.Label("Actions taken before the wallop"));
+            var actions = new FlowLayoutPanel { Name = "actions", AutoSize = true, Width = Theme.ContentWidth, MaximumSize = new Size(Theme.ContentWidth, 0), Margin = new Padding(0) };
+            AddAction(actions, ActionsTaken.InstructionRepeated, "Instruction repeated");
+            AddAction(actions, ActionsTaken.ContactMeSent, "Contact me sent");
+            AddAction(actions, ActionsTaken.TextMessageSent, "Text message sent");
+            AddAction(actions, ActionsTaken.TrafficInformationGiven, "Traffic information given");
+            AddAction(actions, ActionsTaken.PilotAcknowledgedThenIgnored, "Pilot acknowledged, then did not comply");
+            layout.Controls.Add(actions);
+
+            // Preview.
+            var previewHeader = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            previewHeader.Controls.Add(Theme.Label("Wallop text (BadVibes puts this in the vatSys Request Supervisor window)"));
+            _count = Theme.Label(string.Empty, Theme.Text.Info);
+            previewHeader.Controls.Add(_count);
+            layout.Controls.Add(previewHeader);
+            _preview = Theme.TextBox(multiline: true, readOnly: true);
+            _preview.Name = "preview";
+            _preview.Width = Theme.ContentWidth;
+            _preview.Height = 58;
+            layout.Controls.Add(_preview);
+
+            _error = Theme.Label(string.Empty, Theme.Text.Error);
+            _error.Name = "error";
+            layout.Controls.Add(_error);
+
+            var buttons = Theme.ButtonRow();
+            var cancel = Theme.Button("Cancel");
+            cancel.Click += (s, e) => Close();
+            var draft = Theme.Button("Save as draft");
+            draft.Name = "saveDraft";
+            draft.Click += (s, e) => Finish(WallopFormChoice.SaveDraft);
+            var wallop = Theme.Button("Wallop");
+            wallop.Name = "wallop";
+            wallop.Click += (s, e) => Finish(WallopFormChoice.Wallop);
+            var feedback = Theme.Button("Pilot feedback");
+            feedback.Name = "pilotFeedback";
+            feedback.Click += (s, e) => Finish(WallopFormChoice.PilotFeedback);
+            buttons.Controls.Add(wallop);
+            buttons.Controls.Add(feedback);
+            buttons.Controls.Add(draft);
+            buttons.Controls.Add(cancel);
+
+            Controls.Add(layout);
+            Controls.Add(buttons);
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            AcceptButton = null; // Enter must not send by accident. Ctrl+Enter sends.
+            CancelButton = cancel;
+
+            foreach (ActionsTaken flag in _actions.Keys)
+            {
+                _actions[flag].Checked = _record.Actions.HasFlag(flag);
+            }
+
+            OnReasonChanged();
+            Shown += (s, e) => FocusFirstEmptyField();
+        }
+
+        public WallopFormChoice Choice { get; private set; } = WallopFormChoice.Cancel;
+
+        /// <summary>The record with the values from the form. Valid when Choice is not Cancel.</summary>
+        public WallopRecord Result { get; private set; }
+
+        /// <summary>Selects the reason with the code. Used by the number keys, the tests and the screenshot tool.</summary>
+        public void SelectReason(string code)
+        {
+            var b = _reasonButtons.FirstOrDefault(r => ((WallopReason)r.Tag).Code == code);
+            if (b != null) b.Checked = true;
+        }
+
+        public void SetDetail(string text) => _detail.Text = text;
+
+        public void SetAction(ActionsTaken action, bool value)
+        {
+            if (_actions.TryGetValue(action, out var cb)) cb.Checked = value;
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.Enter))
+            {
+                Finish(WallopFormChoice.Wallop);
+                return true;
+            }
+
+            // Outside the text boxes, the number keys select a reason.
+            var reason = ActiveControl is TextBox ? null : ReasonForKey(keyData);
+            if (reason == null) return base.ProcessCmdKey(ref msg, keyData);
+
+            SelectReason(reason.Code);
+            if (reason.RequiresDetail) ActiveControl = _detail; // Other needs a detail, so go straight to it.
+            return true;
+        }
+
+        private static WallopReason ReasonForKey(Keys keyData)
+        {
+            if ((keyData & Keys.Modifiers) != Keys.None) return null;
+            Keys key = keyData & Keys.KeyCode;
+            string digit = key >= Keys.D0 && key <= Keys.D9 ? ((int)(key - Keys.D0)).ToString()
+                : key >= Keys.NumPad0 && key <= Keys.NumPad9 ? ((int)(key - Keys.NumPad0)).ToString()
+                : null;
+            return digit == null ? null : WallopReason.All.FirstOrDefault(r => r.Shortcut == digit);
+        }
+
+        // With a callsign from vatSys, focus goes out of the text boxes so the number keys select a reason at once.
+        // It goes to a check box, not a reason: focusing a radio button in code also checks it.
+        private void FocusFirstEmptyField()
+        {
+            ActiveControl = _callsign.TextLength == 0 ? (Control)_callsign : _actions[ActionsTaken.InstructionRepeated];
+        }
+
+        private void AddAction(FlowLayoutPanel panel, ActionsTaken flag, string text)
+        {
+            var cb = Theme.CheckBox(text);
+            cb.Name = "action_" + flag;
+            cb.CheckedChanged += (s, e) => UpdatePreview();
+            _actions[flag] = cb;
+            panel.Controls.Add(cb);
+        }
+
+        private WallopReason SelectedReason =>
+            (WallopReason)_reasonButtons.FirstOrDefault(r => r.Checked)?.Tag;
+
+        private void OnReasonChanged()
+        {
+            var reason = SelectedReason;
+            _detailLabel.Text = reason != null && reason.RequiresDetail
+                ? "Detail (required for Other)"
+                : "Detail (optional, for example the instruction that the pilot did not follow)";
+            UpdatePreview();
+        }
+
+        private WallopRecord BuildRecord()
+        {
+            var r = _record.Clone();
+            r.Callsign = MessageComposer.Clean(_callsign.Text).ToUpperInvariant();
+            r.ReasonCode = SelectedReason?.Code;
+            r.Detail = MessageComposer.Clean(_detail.Text);
+            r.Actions = _actions.Where(a => a.Value.Checked).Aggregate(ActionsTaken.None, (acc, a) => acc | a.Key);
+            return r;
+        }
+
+        private void UpdatePreview()
+        {
+            var r = BuildRecord();
+            if (string.IsNullOrEmpty(r.ReasonCode))
+            {
+                _preview.Text = "Select a reason.";
+                _count.Text = string.Empty;
+                return;
+            }
+
+            string text = MessageComposer.BuildWallopText(r);
+            _preview.Text = text;
+            _count.Text = text.Length + " / " + MessageComposer.MaxWallopLength;
+            _error.Text = string.Empty;
+        }
+
+        private void Finish(WallopFormChoice choice)
+        {
+            var r = BuildRecord();
+            string problem = Validate(r);
+            if (problem != null)
+            {
+                _error.Text = problem;
+                return;
+            }
+
+            Result = r;
+            Choice = choice;
+            Close(); // The forms are modeless, so DialogResult would not close them.
+        }
+
+        /// <summary>Returns a message if the record is not complete, or null.</summary>
+        public static string Validate(WallopRecord r)
+        {
+            if (string.IsNullOrWhiteSpace(r.Callsign)) return "Type the callsign of the pilot.";
+            if (string.IsNullOrWhiteSpace(r.ReasonCode)) return "Select a reason.";
+            if (r.Reason.RequiresDetail && string.IsNullOrWhiteSpace(r.Detail)) return "Type a detail. The reason \"Other\" needs a detail.";
+            return null;
+        }
+
+        private static string FlightInfoText(WallopRecord r)
+        {
+            string flight = MessageComposer.FlightDescription(r);
+            string name = MessageComposer.Clean(r.PilotName);
+            if (flight.Length == 0 && name.Length == 0)
+            {
+                return "No flight data. Type the callsign.";
+            }
+
+            return name.Length > 0 ? flight + (flight.Length > 0 ? "  |  " : string.Empty) + name : flight;
+        }
+    }
+}

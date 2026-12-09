@@ -1,0 +1,13 @@
+{
+	"Hotkey": "Control+Shift+W",
+	"KeepClosedDays": 7,
+	"LabelAlwaysVisible": false,
+	"LabelIdleText": "w",
+	"LabelMarkerText": "WLP",
+	"NoteWhenPilotDisconnects": true,
+	"PilotFeedbackUrl": "https://pilot-feedback.vatsim.net/",
+	"PromptOnSupervisorContact": true,
+	"SupervisorCallsignSuffixes": [
+		"_SUP"
+	]
+}

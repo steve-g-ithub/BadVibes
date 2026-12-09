@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Drives the real BadVibes windows with a fake vatSys, checks the behaviour,
+    and saves marked-up screenshots and a results file for the documentation.
+      dotnet run -c Release -project tools/ScreenshotRenderer
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BadVibes.Core\BadVibes.Core.csproj" />
+  </ItemGroup>
+
+</Project>
