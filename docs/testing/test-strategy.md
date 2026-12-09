@@ -39,11 +39,11 @@ This test makes sure that vatSys loads BadVibes and that the menus and windows w
 1. Install BadVibes in one profile. Refer to [Installation](../installation.md).
 2. Start vatSys and select the profile. Do not connect.
 3. Open the vatSys error window. Make sure that it has no error from "BadVibes" or "Plugins".
-4. Make sure that the main window has a **BadVibes** menu with **Wallop...** and **Log...**.
+4. Make sure that **Windows** in the main window has **BadVibes** with **Wallop...** and **Log...**.
 5. Open **Tools** in the radar window and in the ground window. Make sure that each has **BadVibes Wallop...**.
-6. Select **BadVibes** > **Wallop...**. Type a test callsign, for example `TEST1`, and press **Enter**. Press **2**. Press **Ctrl+Enter**.
+6. Select **Windows** > **BadVibes** > **Wallop...**. Type a test callsign, for example `TEST1`, and press **Enter**. Press **2**. Press **Ctrl+Enter**.
 7. Make sure that BadVibes tells you that it could not open the Request Supervisor window, because vatSys is not connected.
-8. Select **BadVibes** > **Log...**. Make sure that the log has `TEST1`.
+8. Select **Windows** > **BadVibes** > **Log...**. Make sure that the log has `TEST1`.
 9. Close the record of `TEST1`.
 10. Close vatSys. Start vatSys again. Make sure that the log still has the record of `TEST1` (show closed records).
 

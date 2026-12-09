@@ -34,7 +34,7 @@ The research for this document used vatSys 0.4.9305.35667 and the OzStrips sourc
 
 ### Plugin menu items in the Messages category
 
-**Now:** BadVibes has its own **BadVibes** menu in the main window.
+**Now:** BadVibes is in **Windows** > **BadVibes** in the main window.
 
 **Why:** vatSys 0.4 does not show plugin items in the Messages category. It looks for the insert position in the Settings menu, not in the Messages menu. Refer to [Known issues](known-issues.md).
 

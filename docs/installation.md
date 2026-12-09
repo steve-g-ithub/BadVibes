@@ -42,9 +42,9 @@ Do not install BadVibes in a profile folder and in the program folder at the sam
 ## Make sure that BadVibes is installed
 
 1. Start vatSys and select a profile.
-2. Make sure that the main vatSys window has a **BadVibes** menu.
-3. Open the **BadVibes** menu. Make sure that it has **Wallop...** and **Log...**.
-4. If the menu is not there, open the vatSys error window. Look for an error from "BadVibes" or "Plugins".
+2. In the main vatSys window, open the **Windows** menu.
+3. Make sure that it has a **BadVibes** item with **Wallop...** and **Log...**.
+4. If the item is not there, open the vatSys error window. Look for an error from "BadVibes" or "Plugins".
 
 ## Optional: add the label and strip marker
 
@@ -58,6 +58,7 @@ BadVibes keeps its files in `%LOCALAPPDATA%\BadVibes`:
 |---|---|
 | `settings.json` | Your settings. BadVibes makes this file with the default settings when it starts the first time. Refer to [Settings](settings.md). |
 | `wallops.json` | The wallop log. It holds callsigns and VATSIM CIDs. |
+| `profile-items.json` | The BadVibes label and strip items that each profile had at the last start. Refer to [Compatibility](compatibility.md). |
 
 BadVibes does not keep its data in `Documents`, because many computers copy `Documents` to cloud storage. The log contains the CIDs of other VATSIM members.
 

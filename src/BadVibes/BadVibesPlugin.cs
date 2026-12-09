@@ -40,6 +40,7 @@ namespace BadVibes
             _controller = new BadVibesController(_store, _settings, new VatsysBridge());
             AddMenuItems();
             AddHotkey();
+            CheckProfileItems(folder);
 
             Network.PrivateMessagesChanged += (s, e) =>
             {
@@ -141,10 +142,12 @@ namespace BadVibes
         private void AddMenuItems()
         {
             // A menu item can have only one parent, so each window type gets its own instance.
-            // Main window: an own "BadVibes" menu. vatSys 0.4 drops items in the Messages category, because it
-            // looks for the insertion point in the Settings menu (found in the offline vatSys test).
-            AddMenuItem(new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.Main, DisplayName, Item("Wallop...", WallopSelected, _settings.Hotkey)));
-            AddMenuItem(new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.Main, DisplayName, Item("Log...", _controller.ShowLog, null)));
+            // Main window: Windows > BadVibes, like OzStrips and the VATPAC plugin. (vatSys 0.4 drops plugin items
+            // in the Messages category.) Radar and ground windows ignore the Windows category, so they use Tools.
+            var main = new ToolStripMenuItem(DisplayName);
+            main.DropDownItems.Add(Item("Wallop...", WallopSelected, _settings.Hotkey));
+            main.DropDownItems.Add(Item("Log...", _controller.ShowLog, null));
+            AddMenuItem(new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.Main, CustomToolStripMenuItemCategory.Windows, main));
             AddMenuItem(new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.ASD, CustomToolStripMenuItemCategory.Tools, Item("BadVibes Wallop...", WallopSelected, _settings.Hotkey)));
             AddMenuItem(new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.ASMGCS, CustomToolStripMenuItemCategory.Tools, Item("BadVibes Wallop...", WallopSelected, _settings.Hotkey)));
         }
@@ -173,6 +176,41 @@ namespace BadVibes
             {
                 ReportError(new Exception($"The hotkey \"{_settings.Hotkey}\" in settings.json is not valid, so the hotkey is off."));
             }
+        }
+
+        /// <summary>Reports in the vatSys error window if a BadVibes item that was in the profile has gone.</summary>
+        private static void CheckProfileItems(string dataFolder)
+        {
+            string profileDirectory = FindProfileDirectory();
+            if (profileDirectory == null) return;
+
+            try
+            {
+                var missing = ProfileItemMonitor.Check(Profile.Name, profileDirectory, Path.Combine(dataFolder, "profile-items.json"),
+                    ("Labels.xml", LabelItemType), ("Strips.xml", StripItemType));
+                foreach (string message in missing) ReportError(new Exception(message));
+            }
+            catch (Exception ex)
+            {
+                ReportError(new Exception("Could not check the profile for the BadVibes items. " + ex.Message, ex));
+            }
+        }
+
+        /// <summary>
+        /// vatSys gives plugins the profile name, not its folder. Installed in a profile, BadVibes finds the folder
+        /// above its own; installed for all profiles, it uses the default profiles folder.
+        /// </summary>
+        private static string FindProfileDirectory()
+        {
+            if (!Profile.Loaded) return null;
+
+            for (var dir = new FileInfo(typeof(BadVibesPlugin).Assembly.Location).Directory; dir != null; dir = dir.Parent)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "Profile.xml"))) return dir.FullName;
+            }
+
+            string candidate = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "vatSys Files", "Profiles", Profile.Name);
+            return File.Exists(Path.Combine(candidate, "Profile.xml")) ? candidate : null;
         }
 
         private void WallopSelected() => _controller.ShowNewWallop(PilotFrom(MMI.SelectedTrack ?? MMI.SelectedGroundTrack));

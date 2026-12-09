@@ -232,6 +232,50 @@ namespace BadVibes.Core.Tests
         }
     }
 
+    public class ProfileItemMonitorTests : IDisposable
+    {
+        private readonly string _folder = Path.Combine(Path.GetTempPath(), "BadVibesProfile_" + Guid.NewGuid().ToString("N"));
+
+        public ProfileItemMonitorTests() => Directory.CreateDirectory(_folder);
+
+        public void Dispose() => Directory.Delete(_folder, true);
+
+        private IReadOnlyList<string> Check() => ProfileItemMonitor.Check("Australia", _folder, Path.Combine(_folder, "state.json"),
+            ("Labels.xml", "LABEL_ITEM_BADVIBES"), ("Strips.xml", "STRIP_BADVIBES"));
+
+        [Fact]
+        public void NoWarningWhenItemsWereNeverAdded()
+        {
+            File.WriteAllText(Path.Combine(_folder, "Labels.xml"), "<Labels/>");
+            Assert.Empty(Check());
+            Assert.Empty(Check());
+        }
+
+        [Fact]
+        public void WarnsOnceWhenAnItemDisappears()
+        {
+            string labels = Path.Combine(_folder, "Labels.xml");
+            File.WriteAllText(labels, "<Item Type=\"LABEL_ITEM_BADVIBES\" />");
+            Assert.Empty(Check());
+
+            File.WriteAllText(labels, "<Labels/>"); // A profile update replaced the file.
+            var missing = Check();
+            Assert.Single(missing);
+            Assert.Contains("LABEL_ITEM_BADVIBES", missing[0]);
+
+            Assert.Empty(Check()); // Reported once, not at every start.
+        }
+
+        [Fact]
+        public void ProfilesAreTrackedSeparately()
+        {
+            File.WriteAllText(Path.Combine(_folder, "Labels.xml"), "<Item Type=\"LABEL_ITEM_BADVIBES\" />");
+            Check();
+            var other = ProfileItemMonitor.Check("Pacific", _folder + "_none", Path.Combine(_folder, "state.json"), ("Labels.xml", "LABEL_ITEM_BADVIBES"));
+            Assert.Empty(other);
+        }
+    }
+
     public class SettingsTests
     {
         [Theory]

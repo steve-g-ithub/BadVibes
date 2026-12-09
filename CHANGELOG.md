@@ -4,7 +4,7 @@
 
 First version. Tested offline only (unit tests, offline UI tests, and a partial vatSys offline test). Not yet tested on the live VATSIM network. Refer to [Known issues](docs/known-issues.md).
 
-- Wallop form for the selected aircraft, from the BadVibes menu, the Tools menu of the radar and ground windows, a hotkey, or the label item.
+- Wallop form for the selected aircraft, from **Windows** > **BadVibes** in the main window, the Tools menu of the radar and ground windows, a hotkey, or the label item.
 - Ten reasons. Nine reasons have a VATSIM Code of Conduct section (revision 2026.2). Keys 1 to 9 and 0 select a reason.
 - Actions taken, detail, and a wallop text with no colons and a maximum of 240 characters.
 - Opens the vatSys Supervisor Help window with the wallop text. Falls back to the clipboard.
@@ -13,4 +13,6 @@ First version. Tested offline only (unit tests, offline UI tests, and a partial 
 - Automatic update when the pilot disconnects.
 - Pilot feedback: copies the facts and opens the VATSIM Pilot Feedback System.
 - Optional label item (`LABEL_ITEM_BADVIBES`) and strip item (`STRIP_BADVIBES`).
+- Profile item check: a message if a profile update or another plugin removes the BadVibes label or strip item.
+- Compatibility analysis of the VATPAC, VATMEX and VATNZ plugins, and a read-only scan script (`tools/compat-scan.ps1`).
 - Windows use the colours of the active vatSys profile and the vatSys window font.

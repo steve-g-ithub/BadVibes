@@ -28,6 +28,7 @@ The fastest wallop is four actions: select the aircraft, press **Ctrl+Shift+W**,
 | [Label and strip setup](docs/label-and-strip-setup.md) | How to add the BadVibes item to Labels.xml and Strips.xml |
 | [OzStrips](docs/ozstrips.md) | How to use BadVibes with OzStrips for DEL, SMC and ADC |
 | [Settings](docs/settings.md) | All settings in settings.json |
+| [Compatibility](docs/compatibility.md) | How BadVibes works with the plugins of VATPAC, VATMEX and VATNZ |
 | [Future roadmap](docs/future-roadmap.md) | Functions that vatSys or OzStrips must make possible first |
 | [Test strategy](docs/testing/test-strategy.md) | How BadVibes was tested, and what was not tested |
 | [Known issues](docs/known-issues.md) | Known issues and what is not tested yet |

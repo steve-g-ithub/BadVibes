@@ -4,7 +4,7 @@ These issues were found in tests with vatSys 0.4.9305.35667, with no network con
 
 ## The wallop form can open without the keyboard focus
 
-**Symptom:** You open the wallop form from the **BadVibes** menu. The number keys do not select a reason.
+**Symptom:** You open the wallop form from **Windows** > **BadVibes**. The number keys do not select a reason.
 
 **Workaround:** Click the wallop form once. Then press the number key.
 
@@ -18,7 +18,7 @@ These issues were found in tests with vatSys 0.4.9305.35667, with no network con
 
 ![The Messages menu with no plugin items](images/vatsys-messages-menu-no-plugin-items.png)
 
-**Effect on BadVibes:** BadVibes has its own **BadVibes** menu in the main window. Refer to the [Future roadmap](future-roadmap.md).
+**Effect on BadVibes:** BadVibes is in **Windows** > **BadVibes**, the same as OzStrips and the VATPAC plugin. Refer to the [Future roadmap](future-roadmap.md).
 
 ## Not tested on the live network
 

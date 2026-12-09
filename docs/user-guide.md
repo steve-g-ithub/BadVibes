@@ -21,16 +21,9 @@ You can open the form in four ways. All four use the aircraft that you selected.
 | From | How |
 |---|---|
 | Hotkey | Press **Ctrl+Shift+W** in any vatSys window, OzStrips included. You can change the hotkey. Refer to [Settings](settings.md). |
-| Main window | Select **BadVibes** > **Wallop...**. |
+| Main window | Select **Windows** > **BadVibes** > **Wallop...**. |
 | Radar or ground window | Select **Tools** > **BadVibes Wallop...**. |
 | Aircraft label | Left-click the BadVibes label item. You must add this item first. Refer to [Label and strip setup](label-and-strip-setup.md). |
-
-![The BadVibes menu in the main vatSys window](images/vatsys-badvibes-menu.png)
-
-| No. | Item | Description |
-|---|---|---|
-| 1 | BadVibes menu | In the menu bar of the main vatSys window. |
-| 2 | Wallop... and Log... | Open the wallop form for the selected aircraft, or the log. |
 
 The wallop form in vatSys uses the colours of your profile:
 
@@ -211,7 +204,7 @@ To brief a supervisor at a different time, click **Brief supervisor** in the rec
 
 ## Use the log
 
-Select **BadVibes** > **Log...**, or right-click the "WLP" label item.
+Select **Windows** > **BadVibes** > **Log...**, or right-click the "WLP" label item.
 
 ![The wallop log](images/wallop-log.png)
 

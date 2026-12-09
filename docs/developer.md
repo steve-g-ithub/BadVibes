@@ -44,7 +44,7 @@ The tool shows windows on the screen for about 20 seconds. It posts key messages
 | Function | vatSys interface | Plugin interface? |
 |---|---|---|
 | Load the plugin | MEF `[Export(typeof(IPlugin))]` | Yes |
-| Menu items | `MMI.AddCustomMenuItem` (Custom and Tools categories; the Messages category does not work in vatSys 0.4) | Yes |
+| Menu items | `MMI.AddCustomMenuItem` (Windows category in the main window, Tools in the radar and ground windows; the Messages category does not work in vatSys 0.4) | Yes |
 | Selected aircraft | `MMI.SelectedTrack`, `MMI.SelectedGroundTrack` | Yes |
 | Flight data | `Track.GetFDR`, `Track.GetPilot` | Yes |
 | Label item and click | `ILabelPlugin.GetCustomLabelItem`, `CustomLabelItem.OnMouseClick` | Yes |
