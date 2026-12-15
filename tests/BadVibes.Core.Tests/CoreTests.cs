@@ -365,7 +365,9 @@ namespace BadVibes.Core.Tests
                 box.Text = "VOZ2";
                 Assert.Contains("CID 7654321", info.Text);
                 box.Text = "JST3";
-                Assert.DoesNotContain("CID", info.Text);
+                Assert.Equal("No flight data for this callsign.", info.Text);
+                box.Text = string.Empty;
+                Assert.Equal("No flight data. Type the callsign.", info.Text);
                 box.Text = "QFA1";
                 Assert.Contains("CID 1234567", info.Text);
             }

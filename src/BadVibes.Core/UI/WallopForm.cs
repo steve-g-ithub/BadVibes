@@ -69,7 +69,7 @@ namespace BadVibes.Core.UI
                 ActiveControl = _actions[ActionsTaken.InstructionRepeated];
                 e.SuppressKeyPress = true;
             };
-            var flightInfo = _flightInfo = Theme.Label(FlightInfoText(_record), Theme.Text.Info);
+            var flightInfo = _flightInfo = Theme.Label(FlightInfoText(_record, _record.Callsign), Theme.Text.Info);
             flightInfo.Margin = new Padding(10, 6, 0, 0);
             flightInfo.Name = "flightInfo";
             callsignRow.Controls.Add(_callsign);
@@ -260,7 +260,7 @@ namespace BadVibes.Core.UI
                 _pilot.ContactMeUtc = _contactMes?.Invoke(callsign).ToList() ?? new List<DateTime>();
             }
 
-            _flightInfo.Text = FlightInfoText(_pilot);
+            _flightInfo.Text = FlightInfoText(_pilot, callsign);
             if (hadTimes || _pilot.ContactMeUtc.Count > 0) _actions[ActionsTaken.ContactMeSent].Checked = _pilot.ContactMeUtc.Count > 0;
             ShowContactMes();
             UpdatePreview();
@@ -327,13 +327,13 @@ namespace BadVibes.Core.UI
             return null;
         }
 
-        private static string FlightInfoText(WallopRecord r)
+        private static string FlightInfoText(WallopRecord r, string callsign)
         {
             string flight = MessageComposer.FlightDescription(r);
             string name = MessageComposer.Clean(r.PilotName);
             if (flight.Length == 0 && name.Length == 0)
             {
-                return "No flight data. Type the callsign.";
+                return string.IsNullOrWhiteSpace(callsign) ? "No flight data. Type the callsign." : "No flight data for this callsign.";
             }
 
             return name.Length > 0 ? flight + (flight.Length > 0 ? "  |  " : string.Empty) + name : flight;
