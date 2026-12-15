@@ -41,6 +41,9 @@ namespace BadVibes.Core
 
         IReadOnlyList<string> GetOnlineSupervisors();
 
+        /// <summary>The data of the online pilot with this callsign, or null.</summary>
+        PilotInfo FindPilot(string callsign);
+
         /// <summary>Selects the pilot and opens the vatSys Request Supervisor window with the text.</summary>
         BridgeResult OpenRequestSupervisor(string pilotCallsign, string wallopText);
 

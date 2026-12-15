@@ -323,6 +323,8 @@ namespace BadVibes.Core.Tests
             public string MyCallsign => "ML-TBD_CTR";
             public List<string> Supervisors { get; } = new List<string>();
             public IReadOnlyList<string> GetOnlineSupervisors() => Supervisors;
+            public PilotInfo Pilot { get; set; }
+            public PilotInfo FindPilot(string callsign) => Pilot?.Callsign == callsign ? Pilot : null;
             public BridgeResult OpenRequestSupervisor(string pilotCallsign, string wallopText) => BridgeResult.Prefilled;
             public BridgeResult OpenPrivateChat(string callsign, string text) => BridgeResult.Prefilled;
             public List<string> Messages { get; } = new List<string>();
@@ -330,6 +332,43 @@ namespace BadVibes.Core.Tests
             public void ShowMessage(string text) => Messages.Add(text);
             public void OpenUrl(string url) => Urls.Add(url);
             public void ReportError(Exception ex) => throw ex;
+        }
+
+        [Fact]
+        public void ContactMe_IsTimedOnTheOpenRecordAndNeedsBriefing()
+        {
+            var now = new DateTime(2026, 12, 9, 4, 5, 0, DateTimeKind.Utc);
+            var store = new WallopStore(null, TimeSpan.FromDays(7));
+            var c = new BadVibesController(store, new BadVibesSettings(), new FakeBridge(), () => now);
+            var r = new WallopRecord { Callsign = "QFA1", ReasonCode = "B3_NO_RESPONSE", Status = WallopStatus.SupervisorBriefed, BriefedUtc = now.AddMinutes(-1) };
+            store.Save(r);
+
+            c.OnPrivateMessage("QFA1", "Please contact me on 124.400", sentByMe: true);
+            c.OnPrivateMessage("QFA1", "Please contact me on 124.400", sentByMe: false);
+            c.OnPrivateMessage("QFA1", "Check your altitude", sentByMe: true);
+
+            var saved = store.Get(r.Id);
+            Assert.Equal(new[] { now }, saved.ContactMeUtc);
+            Assert.True(saved.NeedsBriefing);
+            Assert.Contains("contact me sent 0405Z", MessageComposer.BuildWallopText(saved));
+        }
+
+        [Fact]
+        public void WallopForm_CidFollowsTheCallsign()
+        {
+            var bridge = new FakeBridge { Pilot = new PilotInfo { Callsign = "VOZ2", Cid = "7654321" } };
+            using (var form = new WallopForm(new WallopRecord { Callsign = "QFA1", PilotCid = "1234567" }, bridge.FindPilot))
+            {
+                var box = (TextBox)form.Controls.Find("callsign", true)[0];
+                var info = form.Controls.Find("flightInfo", true)[0];
+
+                box.Text = "VOZ2";
+                Assert.Contains("CID 7654321", info.Text);
+                box.Text = "JST3";
+                Assert.DoesNotContain("CID", info.Text);
+                box.Text = "QFA1";
+                Assert.Contains("CID 1234567", info.Text);
+            }
         }
 
         [Fact]

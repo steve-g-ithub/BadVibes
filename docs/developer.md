@@ -50,6 +50,8 @@ The tool shows windows on the screen for about 20 seconds. It posts key messages
 | Label item and click | `ILabelPlugin.GetCustomLabelItem`, `CustomLabelItem.OnMouseClick` | Yes |
 | Strip item | `IStripPlugin.GetCustomStripItem` | Yes. vatSys does not call `OnMouseClick` for strip items. |
 | Private messages in and out | `Network.PrivateMessagesChanged` | Yes |
+| Contact me times | A sent private message that starts with "Please contact me on " (the vatSys 0.4 **Contact Me** text) | The text is not a public API |
+| Pilot data for a typed callsign | `Network.GetOnlinePilots`, `FDP2.GetFDRs` | Yes |
 | Sent wallop | `Network.SystemMessagesChanged` (message "(WALLOP) ...") | Yes |
 | Pilot disconnect | `Network.OnlinePilotsChanged` (`Removed`) | Yes |
 | Online supervisors | `Network.GetOnlineATCs`, `NetworkATC.Rating` | Yes |

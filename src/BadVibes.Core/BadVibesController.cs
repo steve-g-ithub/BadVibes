@@ -17,10 +17,17 @@ namespace BadVibes.Core
         /// <summary>One supervisor prompt per supervisor in this time, so a chat does not open a prompt per message.</summary>
         private static readonly TimeSpan PromptQuietTime = TimeSpan.FromMinutes(2);
 
+        /// <summary>The start of the text that the vatSys "Contact Me" menu sends.</summary>
+        private const string ContactMePrefix = "Please contact me on ";
+
+        /// <summary>An older "contact me" is from an earlier event, so a new wallop does not include it.</summary>
+        private static readonly TimeSpan ContactMeMemory = TimeSpan.FromHours(2);
+
         private readonly IVatsysBridge _bridge;
         private readonly Func<DateTime> _clock;
         private readonly Dictionary<string, RecordForm> _recordForms = new Dictionary<string, RecordForm>();
         private readonly Dictionary<string, DateTime> _lastPrompt = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<DateTime>> _contactMes = new Dictionary<string, List<DateTime>>(StringComparer.OrdinalIgnoreCase);
         private LogForm _logForm;
         private WallopForm _newForm;
         private BriefSupervisorForm _briefForm;
@@ -56,7 +63,7 @@ namespace BadVibes.Core
 
             if (Reactivate(_newForm)) return;
 
-            _newForm = new WallopForm(new WallopRecord
+            var draft = new WallopRecord
             {
                 Callsign = pilot?.Callsign,
                 PilotCid = pilot?.Cid,
@@ -65,7 +72,9 @@ namespace BadVibes.Core
                 Departure = pilot?.Departure,
                 Destination = pilot?.Destination,
                 ControllerCallsign = _bridge.MyCallsign,
-            });
+            };
+            AddContactMes(draft);
+            _newForm = new WallopForm(draft, LookUpPilot, RecentContactMes);
             _newForm.FormClosed += (s, e) =>
             {
                 var form = (WallopForm)s;
@@ -73,6 +82,7 @@ namespace BadVibes.Core
 
                 var record = form.Result;
                 record.CreatedUtc = _clock();
+                AddContactMes(record); // A "contact me" can go out while the form is open.
                 Store.Save(record);
 
                 switch (form.Choice)
@@ -216,7 +226,53 @@ namespace BadVibes.Core
             {
                 r.Status = WallopStatus.Closed;
                 r.ClosedUtc = _clock();
+                _contactMes.Remove(r.Callsign ?? string.Empty); // Do not carry them into a later wallop.
             });
+
+        /// <summary>The "contact me" times for the callsign that are still recent, oldest first.</summary>
+        private IReadOnlyList<DateTime> RecentContactMes(string callsign)
+        {
+            DateTime cutoff = _clock() - ContactMeMemory;
+            return _contactMes.TryGetValue((callsign ?? string.Empty).Trim(), out var times)
+                ? times.Where(t => t >= cutoff).ToList()
+                : new List<DateTime>();
+        }
+
+        private void AddContactMes(WallopRecord record)
+        {
+            var times = RecentContactMes(record.Callsign);
+            if (times.Count == 0) return;
+            record.ContactMeUtc = times.ToList();
+            record.Actions |= ActionsTaken.ContactMeSent;
+        }
+
+        private void NoteContactMe(string callsign)
+        {
+            DateTime now = _clock();
+            if (!_contactMes.TryGetValue(callsign, out var times)) _contactMes[callsign] = times = new List<DateTime>();
+            times.Add(now);
+
+            var open = Store.FindOpen(callsign);
+            if (open == null) return;
+            Store.Update(open.Id, r =>
+            {
+                r.ContactMeUtc.Add(now);
+                r.Actions |= ActionsTaken.ContactMeSent;
+            });
+        }
+
+        private PilotInfo LookUpPilot(string callsign)
+        {
+            try
+            {
+                return _bridge.FindPilot(callsign);
+            }
+            catch (Exception ex)
+            {
+                _bridge.ReportError(ex);
+                return null;
+            }
+        }
 
         /// <summary>
         /// Called for each private message. A message from a supervisor opens the brief form if there is something to brief.
@@ -228,6 +284,7 @@ namespace BadVibes.Core
 
             if (sentByMe)
             {
+                if (text != null && text.StartsWith(ContactMePrefix, StringComparison.OrdinalIgnoreCase)) NoteContactMe(otherCallsign.Trim());
                 MarkBriefed(otherCallsign, text ?? string.Empty);
                 return;
             }

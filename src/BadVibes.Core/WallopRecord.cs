@@ -62,6 +62,7 @@ namespace BadVibes.Core
             Id = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
             CreatedUtc = DateTime.UtcNow;
             Updates = new List<WallopUpdate>();
+            ContactMeUtc = new List<DateTime>();
         }
 
         [DataMember(Order = 1)] public string Id { get; set; }
@@ -83,6 +84,9 @@ namespace BadVibes.Core
         [DataMember(Order = 17)] public string ControllerCallsign { get; set; }
         [DataMember(Order = 18)] public List<WallopUpdate> Updates { get; set; }
 
+        /// <summary>When the controller sent "contact me" messages to the pilot, oldest first. Empty if none were seen.</summary>
+        [DataMember(Order = 19)] public List<DateTime> ContactMeUtc { get; set; }
+
         public WallopReason Reason => WallopReason.FromCode(ReasonCode);
 
         public bool IsOpen => Status != WallopStatus.Closed;
@@ -97,7 +101,8 @@ namespace BadVibes.Core
             {
                 if (!IsOpen || Status == WallopStatus.Draft) return false;
                 if (Status != WallopStatus.SupervisorBriefed) return true;
-                return BriefedUtc.HasValue && Updates.Any(u => u.TimeUtc > BriefedUtc.Value);
+                return BriefedUtc.HasValue
+                    && (Updates.Any(u => u.TimeUtc > BriefedUtc.Value) || ContactMeUtc.Any(t => t > BriefedUtc.Value));
             }
         }
 
@@ -112,11 +117,16 @@ namespace BadVibes.Core
         {
             var copy = (WallopRecord)MemberwiseClone();
             copy.Updates = Updates.Select(u => new WallopUpdate { TimeUtc = u.TimeUtc, Text = u.Text, Automatic = u.Automatic }).ToList();
+            copy.ContactMeUtc = ContactMeUtc.ToList();
             return copy;
         }
 
-        // A file can have "Updates": null.
+        // A file can have "Updates": null, and files from 0.1.0 have no ContactMeUtc.
         [OnDeserialized]
-        private void OnDeserialized(StreamingContext context) => Updates = Updates ?? new List<WallopUpdate>();
+        private void OnDeserialized(StreamingContext context)
+        {
+            Updates = Updates ?? new List<WallopUpdate>();
+            ContactMeUtc = ContactMeUtc ?? new List<DateTime>();
+        }
     }
 }

@@ -44,7 +44,7 @@ namespace BadVibes.Core
 
             sb.Append(' ').Append(ReasonText(record));
 
-            string actions = ActionsText(record.Actions);
+            string actions = ActionsText(record.Actions, record.ContactMeUtc);
             if (actions.Length > 0)
             {
                 sb.Append(". Done - ").Append(actions);
@@ -87,7 +87,7 @@ namespace BadVibes.Core
 
             sb.Append(". Reason: ").Append(ReasonText(record)).Append('.');
 
-            string actions = ActionsText(record.Actions);
+            string actions = ActionsText(record.Actions, record.ContactMeUtc);
             if (actions.Length > 0)
             {
                 sb.Append(" Actions: ").Append(actions).Append('.');
@@ -128,7 +128,7 @@ namespace BadVibes.Core
             if (!string.IsNullOrWhiteSpace(record.ControllerCallsign)) lines.Add("Reported by: " + Clean(record.ControllerCallsign));
             lines.Add("Code of Conduct: " + ReasonText(record));
 
-            string actions = ActionsText(record.Actions);
+            string actions = ActionsText(record.Actions, record.ContactMeUtc);
             if (actions.Length > 0) lines.Add("ATC actions: " + actions);
 
             foreach (var u in (record.Updates ?? new List<WallopUpdate>()).OrderBy(u => u.TimeUtc))
@@ -176,11 +176,17 @@ namespace BadVibes.Core
             return detail.Length > 0 ? reason.MessageText + " - " + detail : reason.MessageText;
         }
 
-        public static string ActionsText(ActionsTaken actions)
+        /// <summary>The actions as words. Contact me times show the last three, to keep the wallop short.</summary>
+        public static string ActionsText(ActionsTaken actions, IReadOnlyList<DateTime> contactMeUtc = null)
         {
             var bits = new List<string>();
             if (actions.HasFlag(ActionsTaken.InstructionRepeated)) bits.Add("instruction repeated");
-            if (actions.HasFlag(ActionsTaken.ContactMeSent)) bits.Add("contact me sent");
+            if (contactMeUtc != null && contactMeUtc.Count > 0)
+            {
+                var times = contactMeUtc.OrderBy(t => t).Skip(Math.Max(0, contactMeUtc.Count - 3)).Select(FormatTime);
+                bits.Add("contact me sent " + string.Join(" ", times));
+            }
+            else if (actions.HasFlag(ActionsTaken.ContactMeSent)) bits.Add("contact me sent");
             if (actions.HasFlag(ActionsTaken.TextMessageSent)) bits.Add("text message sent");
             if (actions.HasFlag(ActionsTaken.TrafficInformationGiven)) bits.Add("traffic information given");
             if (actions.HasFlag(ActionsTaken.PilotAcknowledgedThenIgnored)) bits.Add("pilot acknowledged then did not comply");

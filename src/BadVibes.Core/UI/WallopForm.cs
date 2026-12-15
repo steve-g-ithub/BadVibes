@@ -30,10 +30,17 @@ namespace BadVibes.Core.UI
         private readonly Label _count;
         private readonly Label _error;
         private readonly WallopRecord _record;
+        private readonly Func<string, PilotInfo> _findPilot;
+        private readonly Func<string, IReadOnlyList<DateTime>> _contactMes;
+        private readonly Label _flightInfo;
+        private WallopRecord _pilot; // _record with the pilot data for the callsign in the box.
 
-        public WallopForm(WallopRecord record)
+        public WallopForm(WallopRecord record, Func<string, PilotInfo> findPilot = null, Func<string, IReadOnlyList<DateTime>> contactMes = null)
         {
             _record = record?.Clone() ?? new WallopRecord();
+            _findPilot = findPilot;
+            _contactMes = contactMes;
+            _pilot = _record;
             Theme.ApplyForm(this, "BadVibes - Wallop");
 
             var layout = new TableLayoutPanel
@@ -54,7 +61,7 @@ namespace BadVibes.Core.UI
             _callsign.Width = 140;
             _callsign.CharacterCasing = CharacterCasing.Upper;
             _callsign.Text = _record.Callsign ?? string.Empty;
-            _callsign.TextChanged += (s, e) => UpdatePreview();
+            _callsign.TextChanged += (s, e) => OnCallsignChanged();
             _callsign.KeyDown += (s, e) =>
             {
                 // Enter leaves the callsign box, so the next number key selects a reason.
@@ -62,7 +69,7 @@ namespace BadVibes.Core.UI
                 ActiveControl = _actions[ActionsTaken.InstructionRepeated];
                 e.SuppressKeyPress = true;
             };
-            var flightInfo = Theme.Label(FlightInfoText(_record), Theme.Text.Info);
+            var flightInfo = _flightInfo = Theme.Label(FlightInfoText(_record), Theme.Text.Info);
             flightInfo.Margin = new Padding(10, 6, 0, 0);
             flightInfo.Name = "flightInfo";
             callsignRow.Controls.Add(_callsign);
@@ -152,6 +159,7 @@ namespace BadVibes.Core.UI
                 _actions[flag].Checked = _record.Actions.HasFlag(flag);
             }
 
+            ShowContactMes();
             OnReasonChanged();
             Shown += (s, e) => FocusFirstEmptyField();
         }
@@ -230,9 +238,48 @@ namespace BadVibes.Core.UI
             UpdatePreview();
         }
 
+        // The CID and flight data must belong to the callsign in the box, so look them up again when it changes.
+        private void OnCallsignChanged()
+        {
+            string callsign = MessageComposer.Clean(_callsign.Text).ToUpperInvariant();
+            bool hadTimes = _pilot.ContactMeUtc.Count > 0;
+
+            if (string.Equals(callsign, _record.Callsign ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+            {
+                _pilot = _record;
+            }
+            else
+            {
+                var found = callsign.Length == 0 ? null : _findPilot?.Invoke(callsign);
+                _pilot = _record.Clone();
+                _pilot.PilotCid = found?.Cid;
+                _pilot.PilotName = found?.Name;
+                _pilot.AircraftType = found?.AircraftType;
+                _pilot.Departure = found?.Departure;
+                _pilot.Destination = found?.Destination;
+                _pilot.ContactMeUtc = _contactMes?.Invoke(callsign).ToList() ?? new List<DateTime>();
+            }
+
+            _flightInfo.Text = FlightInfoText(_pilot);
+            if (hadTimes || _pilot.ContactMeUtc.Count > 0) _actions[ActionsTaken.ContactMeSent].Checked = _pilot.ContactMeUtc.Count > 0;
+            ShowContactMes();
+            UpdatePreview();
+        }
+
+        // Times that vatSys sent are facts, so the box shows them and cannot be cleared.
+        private void ShowContactMes()
+        {
+            var box = _actions[ActionsTaken.ContactMeSent];
+            var times = _pilot.ContactMeUtc;
+            box.AutoCheck = times.Count == 0;
+            if (times.Count > 0) box.Checked = true;
+            box.Text = times.Count == 0 ? "Contact me sent"
+                : "Contact me sent " + MessageComposer.FormatTime(times[times.Count - 1]) + (times.Count > 1 ? " (x" + times.Count + ")" : string.Empty);
+        }
+
         private WallopRecord BuildRecord()
         {
-            var r = _record.Clone();
+            var r = _pilot.Clone();
             r.Callsign = MessageComposer.Clean(_callsign.Text).ToUpperInvariant();
             r.ReasonCode = SelectedReason?.Code;
             r.Detail = MessageComposer.Clean(_detail.Text);

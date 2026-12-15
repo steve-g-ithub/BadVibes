@@ -40,6 +40,23 @@ namespace BadVibes
                 .ToList();
         }
 
+        public PilotInfo FindPilot(string callsign)
+        {
+            var pilot = Network.GetOnlinePilots?.FirstOrDefault(p => string.Equals(p.Callsign, callsign, StringComparison.OrdinalIgnoreCase));
+            if (pilot == null) return null;
+
+            var fdr = FDP2.GetFDRs.FirstOrDefault(f => string.Equals(f.Callsign, callsign, StringComparison.OrdinalIgnoreCase));
+            return new PilotInfo
+            {
+                Callsign = pilot.Callsign,
+                Cid = pilot.ID,
+                Name = pilot.RealName,
+                AircraftType = fdr?.AircraftType ?? pilot.AircraftType,
+                Departure = fdr?.DepAirport,
+                Destination = fdr?.DesAirport,
+            };
+        }
+
         public BridgeResult OpenRequestSupervisor(string pilotCallsign, string wallopText)
         {
             // Supervisor Help shows the selected pilot, so select the pilot of this wallop first.

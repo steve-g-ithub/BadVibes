@@ -381,6 +381,8 @@ namespace ScreenshotRenderer
             public string MyCallsign => "ML-TBD_CTR";
             public IReadOnlyList<string> GetOnlineSupervisors() => new[] { "ABC_SUP", "XYZ_SUP" };
 
+            public PilotInfo FindPilot(string callsign) => null;
+
             public BridgeResult OpenRequestSupervisor(string pilotCallsign, string wallopText)
             {
                 LastHelpCallsign = pilotCallsign;

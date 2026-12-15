@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Records the time of each vatSys "Contact Me" message sent to the pilot, and shows the times in the wallop text, the summary and the pilot feedback text.
+- The CID and flight data now follow the callsign if you type or change it. Before, a changed callsign kept the CID of the first pilot.
+
 ## 0.1.0 (pre-release, December 2026)
 
 First version. Tested offline only (unit tests, offline UI tests, and a partial vatSys offline test). Not yet tested on the live VATSIM network. Refer to [Known issues](docs/known-issues.md).
