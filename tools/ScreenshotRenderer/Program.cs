@@ -22,6 +22,7 @@ namespace ScreenshotRenderer
     internal static class Program
     {
         private static readonly DateTime Now = new DateTime(2026, 12, 9, 4, 15, 0, DateTimeKind.Utc);
+        private static DateTime _now = Now; // The controller's clock.
         private static readonly Color Markup = Color.FromArgb(232, 0, 120);
         private static readonly List<(string Id, string Name, string Expected, bool Passed, string Detail, string Image)> Results = new List<(string, string, string, bool, string, string)>();
 
@@ -42,7 +43,7 @@ namespace ScreenshotRenderer
 
             _bridge = new FakeBridge();
             _store = new WallopStore(null, TimeSpan.FromDays(7));
-            _controller = new BadVibesController(_store, new BadVibesSettings(), _bridge, () => Now);
+            _controller = new BadVibesController(_store, new BadVibesSettings(), _bridge, () => _now);
 
             // A harness fault is a test failure, not a crash: record it and still write the report.
             Application.ThreadException += (s, e) => Check("ERR", "Unhandled UI exception", "No exception", false, null, e.Exception.ToString().Replace("\r\n", " "));
@@ -63,13 +64,19 @@ namespace ScreenshotRenderer
 
         private static void RunAll()
         {
+            // The controller sent a "contact me" from vatSys before the wallop.
+            _now = Now.AddMinutes(-6);
+            _controller.OnPrivateMessage("QFA123", "Please contact me on 124.400", sentByMe: true);
+            _now = Now;
+
             // T01: a new wallop opens with the pilot data from vatSys.
             _controller.ShowNewWallop(Pilot("QFA123", "B738", "YSSY", "YMML", "1234567"));
             var form = Open<WallopForm>();
             Check("T01", "New wallop shows the selected pilot",
-                "Callsign QFA123 and flight data B738, YSSY-YMML, CID 1234567 are shown. No reason is selected.",
+                "Callsign QFA123 and flight data B738, YSSY-YMML, CID 1234567 are shown. Contact me sent is ticked with the time 0409Z. No reason is selected.",
                 Find<TextBox>(form, "callsign").Text == "QFA123"
                 && Find<Label>(form, "flightInfo").Text.Contains("B738, YSSY-YMML, CID 1234567")
+                && Find<CheckBox>(form, "action_ContactMeSent").Text == "Contact me sent 0409Z"
                 && Find<TextBox>(form, "preview").Text == "Select a reason.",
                 Capture(form, "wallop-form-new", ("callsign", 1), ("flightInfo", 2), ("reasons", 3), ("detail", 4), ("actions", 5), ("preview", 6), ("wallop", 7), ("pilotFeedback", 8), ("saveDraft", 9)));
 
@@ -102,7 +109,7 @@ namespace ScreenshotRenderer
             Press(form, Keys.Enter, ctrl: true);
             Pump(300);
             var record = _store.FindOpen("QFA123");
-            string expectedText = "QFA123 (B738, YSSY-YMML, CID 1234567) CoC B8(a) Not complying with ATC instruction - Climbed to FL200, cleared FL160. Done - instruction repeated, contact me sent";
+            string expectedText = "QFA123 (B738, YSSY-YMML, CID 1234567) CoC B8(a) Not complying with ATC instruction - Climbed to FL200, cleared FL160. Done - instruction repeated, contact me sent 0409Z";
             Check("T04", "Ctrl+Enter starts the wallop",
                 "The record is saved as \"Wallop not sent yet\". BadVibes opens Request Supervisor for QFA123 with the wallop text, and the text is on the clipboard. Nothing is sent.",
                 form.IsDisposed && record?.Status == WallopStatus.WallopPending

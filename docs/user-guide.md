@@ -114,7 +114,7 @@ When you press **0**, BadVibes selects **Other** and puts the cursor in **Detail
 |---|---|---|
 | 1 | Reason | B8(a), not complying with an ATC instruction. |
 | 2 | Detail | What the pilot did. |
-| 3 | Actions taken | What you did before the wallop. |
+| 3 | Actions taken | What you did before the wallop. **Contact me sent** shows the time of the last contact me. |
 | 4 | Wallop text | The text for the supervisor. The maximum is 240 characters. vatSys changes a colon to a space in a wallop, so BadVibes does not use colons. |
 | 5 | Wallop | Starts the wallop. |
 
