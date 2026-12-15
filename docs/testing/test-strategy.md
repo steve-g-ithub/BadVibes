@@ -20,7 +20,8 @@ The unit tests check:
 - the status rules: when a record needs a briefing;
 - the log file: save and load, removal of old closed records, copies, callsign lookup;
 - the settings file: defaults, a file with some settings only, hotkey text;
-- the controller: sent wallop, supervisor callsigns, pilot disconnect.
+- the controller: sent wallop, supervisor callsigns, pilot disconnect, contact me times;
+- the wallop form: the CID follows the callsign.
 
 Run them with:
 
@@ -54,6 +55,8 @@ This test makes sure that vatSys loads BadVibes and that the menus and windows w
 | The vatSys Supervisor Help window opens with the text in it | vatSys must be connected to open it | UAT |
 | A wallop that vatSys sends | Needs the network, and a real reason | UAT |
 | A private message from a real supervisor | Needs the network | UAT |
+| A contact me that vatSys sends, and its time | Needs the network and a pilot | UAT |
+| The CID of a typed callsign | Needs online pilots | UAT |
 | The label item and its clicks | Needs traffic on the radar screen | UAT, or the Sweatbox |
 | The strip marker | Needs traffic | UAT, or the Sweatbox |
 | OzStrips strip selection with the hotkey | Needs traffic in OzStrips | UAT, or the Sweatbox |

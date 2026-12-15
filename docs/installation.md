@@ -57,7 +57,7 @@ BadVibes keeps its files in `%LOCALAPPDATA%\BadVibes`:
 | File | Contents |
 |---|---|
 | `settings.json` | Your settings. BadVibes makes this file with the default settings when it starts the first time. Refer to [Settings](settings.md). |
-| `wallops.json` | The wallop log. It holds callsigns and VATSIM CIDs. |
+| `wallops.json` | The wallop log. It holds callsigns, VATSIM CIDs and contact me times. |
 | `profile-items.json` | The BadVibes label and strip items that each profile had at the last start. Refer to [Compatibility](compatibility.md). |
 
 BadVibes does not keep its data in `Documents`, because many computers copy `Documents` to cloud storage. The log contains the CIDs of other VATSIM members.

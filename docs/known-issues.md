@@ -22,10 +22,12 @@ These issues were found in tests with vatSys 0.4.9305.35667, with no network con
 
 ## Not tested on the live network
 
-BadVibes 0.1.0 is tested offline only. These functions need the network, so they are not tested yet:
+BadVibes 0.1.0 and the unreleased changes are tested offline only. These functions need the network, so they are not tested yet:
 
 - the vatSys Supervisor Help window with the wallop text in it;
 - the detection of a sent wallop and of a sent summary;
+- the detection of a sent contact me, and its time in the wallop text;
+- the CID and flight data for a callsign that you type;
 - the brief form when a supervisor sends a message;
 - the label and strip markers, and the label item clicks;
 - the hotkey with an OzStrips strip selected.

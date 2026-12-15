@@ -45,14 +45,29 @@ If the aircraft already has an open wallop, BadVibes opens that wallop record. I
 | 2 | Flight data | The aircraft type, the departure and destination airports, the pilot's VATSIM CID and name, from vatSys. The CID goes into the wallop text. The name does not. If you type or change the callsign, BadVibes looks up the data for that pilot. A pilot who is not online has no CID. |
 | 3 | Reasons | Ten reasons. Nine reasons have a section of the VATSIM Code of Conduct. Press a number key to select a reason. |
 | 4 | Detail | Optional text, for example the instruction that the pilot did not obey. It is necessary for **Other**. |
-| 5 | Actions taken | What you did before the wallop. The supervisor sees these actions. If you used the vatSys **Contact Me** menu in the last 2 hours, BadVibes ticks **Contact me sent** and adds the time. The wallop text has the last three times. |
+| 5 | Actions taken | What you did before the wallop. The supervisor sees these actions. If you used the vatSys **Contact Me** menu in the last 2 hours, BadVibes ticks **Contact me sent** and adds the time. The wallop text has the last three times. You cannot clear the box when it has a time. Refer to [Contact me times](#contact-me-times). |
 | 6 | Wallop text | The text that BadVibes puts in the vatSys Request Supervisor window. It updates while you type. |
 | 7 | Wallop | Saves the wallop and opens the vatSys Request Supervisor window. Ctrl+Enter does the same. |
 | 8 | Pilot feedback | For a pilot who needs education, not a supervisor. Refer to [Send pilot feedback](#send-pilot-feedback). |
 | 9 | Save as draft | Saves the record, but does not open the Request Supervisor window. |
 
-### Reasons
+### Contact me times
 
+BadVibes records the time when you send a **Contact Me** from vatSys to a pilot. It uses the times as follows:
+
+- A new wallop includes each contact me that you sent to that pilot in the last 2 hours.
+- A contact me that you send after the wallop goes into the open record. The record then needs a new briefing.
+- The wallop text, the supervisor summary and the pilot feedback text show the last three times, for example "contact me sent 0405Z 0409Z".
+
+BadVibes does not see:
+
+- a contact me that you typed yourself (tick **Contact me sent**; the text then has no time);
+- a contact me that you sent before you last started vatSys;
+- a contact me that another controller sent.
+
+When you close a record, BadVibes forgets the contact me times of that pilot.
+
+### Reasons
 The reasons use the VATSIM Code of Conduct, revision 2026.2 (22 September 2026). Refer to <https://vatsim.net/docs/policy/code-of-conduct>.
 
 | Key | Code of Conduct | Reason |
@@ -139,7 +154,7 @@ Use pilot feedback for a knowledge problem that does not need a supervisor now. 
 
 You can also click **Pilot feedback** on an open wallop record, for example after the supervisor has dealt with the matter. BadVibes adds an update to the record.
 
-The feedback text has one fact on each line: the pilot, the date and time, your callsign, the Code of Conduct section and detail, your actions, each update, and the time of the wallop. It does not have opinions. The PFS policy asks for descriptions "limited to facts and devoid of opinions".
+The feedback text has one fact on each line: the pilot, the date and time, your callsign, the Code of Conduct section and detail, your actions with the contact me times, each update, and the time of the wallop. It does not have opinions. The PFS policy asks for descriptions "limited to facts and devoid of opinions".
 
 Notes:
 
@@ -155,7 +170,7 @@ After the wallop, the situation can change. Add each change to the record, so th
 
 | No. | Item | Description |
 |---|---|---|
-| 1 | Status | Draft, Wallop not sent yet, Wallop sent, Supervisor briefed, or Closed. "New updates are not briefed yet" shows if you added an update after the briefing. |
+| 1 | Status | Draft, Wallop not sent yet, Wallop sent, Supervisor briefed, or Closed. "New updates are not briefed yet" shows if you added an update or sent a contact me after the briefing. |
 | 2 | Summary | The text that the supervisor gets for this wallop. |
 | 3 | Updates | Each update, with the time in UTC. BadVibes adds "(automatic)" to updates that it adds. |
 | 4 | Quick updates | One click adds the text of the button. |
@@ -196,7 +211,7 @@ BadVibes knows that a callsign is a supervisor if:
 3. In the vatSys chat window, press **Enter** to send the summary.
 4. When vatSys sends the summary, BadVibes changes the status of each included wallop to "Supervisor briefed".
 
-If you add an update after the briefing, the record needs a new briefing. The next brief includes that record again.
+If you add an update or send a contact me after the briefing, the record needs a new briefing. The next brief includes that record again.
 
 To brief a supervisor at a different time, click **Brief supervisor** in the record or in the log.
 
