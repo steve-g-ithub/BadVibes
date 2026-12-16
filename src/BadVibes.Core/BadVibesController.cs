@@ -24,6 +24,7 @@ namespace BadVibes.Core
         private static readonly TimeSpan ContactMeMemory = TimeSpan.FromHours(2);
 
         private readonly IVatsysBridge _bridge;
+        private readonly CidDirectory _cids;
         private readonly Func<DateTime> _clock;
         private readonly Dictionary<string, RecordForm> _recordForms = new Dictionary<string, RecordForm>();
         private readonly Dictionary<string, DateTime> _lastPrompt = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
@@ -36,11 +37,12 @@ namespace BadVibes.Core
         private string _pendingBriefSupervisor;
         private IReadOnlyList<string> _pendingBriefIds;
 
-        public BadVibesController(WallopStore store, BadVibesSettings settings, IVatsysBridge bridge, Func<DateTime> clock = null)
+        public BadVibesController(WallopStore store, BadVibesSettings settings, IVatsysBridge bridge, Func<DateTime> clock = null, CidDirectory cids = null)
         {
             Store = store;
             Settings = settings;
             _bridge = bridge;
+            _cids = cids;
             _clock = clock ?? (() => DateTime.UtcNow);
         }
 
@@ -74,7 +76,7 @@ namespace BadVibes.Core
                 ControllerCallsign = _bridge.MyCallsign,
             };
             AddContactMes(draft);
-            _newForm = new WallopForm(draft, LookUpPilot, RecentContactMes);
+            _newForm = new WallopForm(draft, LookUpPilot, RecentContactMes, _cids);
             _newForm.FormClosed += (s, e) =>
             {
                 var form = (WallopForm)s;

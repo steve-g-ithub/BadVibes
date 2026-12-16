@@ -4,6 +4,7 @@
 	"LabelAlwaysVisible": false,
 	"LabelIdleText": "w",
 	"LabelMarkerText": "WLP",
+	"LookUpCid": true,
 	"NoteWhenPilotDisconnects": true,
 	"PilotFeedbackUrl": "https://pilot-feedback.vatsim.net/",
 	"PromptOnSupervisorContact": true,

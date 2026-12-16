@@ -42,7 +42,7 @@ If the aircraft already has an open wallop, BadVibes opens that wallop record. I
 | No. | Item | Description |
 |---|---|---|
 | 1 | Callsign | The callsign of the selected aircraft. You can change it. |
-| 2 | Flight data | The aircraft type, the departure and destination airports, the pilot's VATSIM CID and name, from vatSys. The CID goes into the wallop text. The name does not. If you type or change the callsign, BadVibes looks up the data for that pilot. A pilot who is not online has no CID. |
+| 2 | Flight data | The aircraft type, the departure and destination airports, the pilot's VATSIM CID and name. vatSys gives the type, airports and name. vatSys does not have the CID, so BadVibes reads it from the public VATSIM data feed, which can take a few seconds to show it. The CID goes into the wallop text. The name does not. If you type or change the callsign, BadVibes looks up the data for that pilot. A pilot who is not online, or who connected in the last 15 seconds or so, has no CID yet. If you set `LookUpCid` to `false` in [settings](settings.md), the CID stays empty. |
 | 3 | Reasons | Ten reasons. Nine reasons have a section of the VATSIM Code of Conduct. Press a number key to select a reason. |
 | 4 | Detail | Optional text, for example the instruction that the pilot did not obey. It is necessary for **Other**. |
 | 5 | Actions taken | What you did before the wallop. The supervisor sees these actions. If you used the vatSys **Contact Me** menu in the last 2 hours, BadVibes ticks **Contact me sent** and adds the time. The wallop text has the last three times. You cannot clear the box when it has a time. Refer to [Contact me times](#contact-me-times). |

@@ -9,7 +9,7 @@ BadVibes is a vatSys plugin. It helps a controller to request a VATSIM superviso
 - Opens a wallop form for the selected aircraft from the vatSys menus, from a hotkey (default Ctrl+Shift+W), or from a click on the aircraft label.
 - Gives ten reasons. Nine reasons have a VATSIM Code of Conduct section, for example "B3 Not responding to ATC or unattended". You select a reason with one number key.
 - Records what you did before the wallop. It adds the time of each vatSys **Contact Me** that you sent to the pilot, for example "contact me sent 0405Z".
-- Adds the VATSIM CID of the pilot to the wallop text and the summary.
+- Adds the VATSIM CID of the pilot to the wallop text and the summary. vatSys does not have the CID, so BadVibes reads it from the public VATSIM data feed. You can turn this off in the settings.
 - Makes the wallop text and opens the vatSys **Request Supervisor** window with that text in it. You check the text and click **Send**. BadVibes never sends a message.
 - Keeps a log of each wallop, with your updates and the times.
 - When a supervisor sends you a private message, BadVibes shows a summary of all open wallops. One click opens the chat with the summary in it. You press Enter to send.

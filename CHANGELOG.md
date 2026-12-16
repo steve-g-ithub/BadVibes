@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (December 2026)
 
 - Records the time of each vatSys "Contact Me" message sent to the pilot, and shows the times in the wallop text, the summary and the pilot feedback text. A contact me after a briefing means that the record needs a new briefing.
+- The CID comes from the public VATSIM data feed, because vatSys does not have it. This is one web request about every 30 seconds while the wallop form is open, and the new `LookUpCid` setting turns it off.
 - The CID and flight data now follow the callsign if you type or change it. Before, a changed callsign kept the CID of the first pilot.
 - A callsign with no flight data now shows "No flight data for this callsign." instead of asking you to type the callsign.
 

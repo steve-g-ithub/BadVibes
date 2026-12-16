@@ -23,6 +23,8 @@ namespace BadVibes.Core
         [DataMember] public int KeepClosedDays { get; set; }
         [DataMember] public string[] SupervisorCallsignSuffixes { get; set; }
         [DataMember] public string PilotFeedbackUrl { get; set; }
+        /// <summary>True: read the pilot CID from the public VATSIM data feed. False: BadVibes makes no web request and the CID stays empty.</summary>
+        [DataMember] public bool LookUpCid { get; set; }
 
         /// <summary>
         /// %LOCALAPPDATA%\BadVibes. Not Documents: the log holds pilot CIDs, and Documents is often synced to the cloud.
@@ -111,6 +113,7 @@ namespace BadVibes.Core
             KeepClosedDays = 7;
             SupervisorCallsignSuffixes = new[] { "_SUP" };
             PilotFeedbackUrl = "https://pilot-feedback.vatsim.net/";
+            LookUpCid = true;
         }
     }
 }

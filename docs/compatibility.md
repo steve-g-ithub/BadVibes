@@ -40,7 +40,7 @@ No plugin uses the item types `LABEL_ITEM_BADVIBES` or `STRIP_BADVIBES`, the men
 | Label and strip items | `LABEL_ITEM_BADVIBES`, `STRIP_BADVIBES` | vatSys asks each plugin in turn. BadVibes answers only for its own two item types, and all the other plugins found answer only for their own. |
 | Hotkey | Ctrl+Shift+W, in all vatSys windows | Not a vatSys key and not a key of the plugins found. You can change it or turn it off in `settings.json`. |
 | Profile files | Reads `Labels.xml` and `Strips.xml` at start. Never writes them. | BadVibes cannot remove the items of other plugins. |
-| Network messages | Listens to private, system and pilot events. | vatSys sends each event to all listeners. BadVibes does not stop or change messages, and never sends one. |
+| Network messages | Listens to private, system and pilot events. | vatSys sends each event to all listeners. BadVibes does not stop or change messages, and never sends one. It makes one separate web request, the CID read from the public VATSIM data feed, which the `LookUpCid` setting turns off. |
 | Clipboard | Writes the wallop text, the summary or the feedback text when you ask for it. | Only when you click. |
 | vatSys code | No changes at run time. | BadVibes does not use Harmony or any other patch method. |
 | Libraries | None. BadVibes has no third-party DLLs. | No version conflict with the libraries of other plugins. |

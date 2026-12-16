@@ -373,6 +373,87 @@ namespace BadVibes.Core.Tests
             }
         }
 
+        private const string FeedJson = "{\"general\":{},\"pilots\":[{\"cid\":1873553,\"name\":\"1873553 RKSI\",\"callsign\":\"KAL228\",\"flight_plan\":null},{\"cid\":0,\"callsign\":\"BAD1\"},{\"cid\":2222222,\"callsign\":\"qfa1\"}],\"controllers\":[]}";
+
+        private static Stream Feed(string json) => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+
+        [Fact]
+        public void CidDirectory_ReadsTheFeedInTheBackground()
+        {
+            var done = new System.Threading.ManualResetEventSlim();
+            var dir = new CidDirectory(() => Feed(FeedJson));
+            dir.Refreshed += () => done.Set();
+
+            Assert.Null(dir.Find("KAL228")); // Does not wait for the network.
+            Assert.True(done.Wait(5000));
+
+            Assert.Equal("1873553", dir.Find("kal228"));
+            Assert.Equal("2222222", dir.Find("QFA1"));
+            Assert.Null(dir.Find("BAD1")); // A CID of 0 is not a CID.
+            Assert.Null(dir.Find("NONE1"));
+            Assert.Null(dir.Find(" "));
+        }
+
+        [Fact]
+        public void CidDirectory_FailureLeavesTheCidEmptyAndKeepsTheOldList()
+        {
+            var now = new DateTime(2026, 12, 16, 7, 0, 0, DateTimeKind.Utc);
+            int calls = 0;
+            var dir = new CidDirectory(() => { if (++calls == 1) return Feed(FeedJson); throw new IOException("offline"); }, () => now);
+            var done = new System.Threading.AutoResetEvent(false);
+            dir.Refreshed += () => done.Set();
+
+            dir.Find("KAL228");
+            Assert.True(done.WaitOne(5000));
+            dir.Find("KAL228");                 // Fresh list: no new read.
+            Assert.Equal(1, calls);
+
+            now = now.AddSeconds(31);
+            dir.Find("KAL228");                 // Old list: reads again, and the read fails.
+            Assert.True(done.WaitOne(5000));
+            Assert.Equal(2, calls);
+            Assert.Equal("1873553", dir.Find("KAL228"));
+        }
+
+        [Fact]
+        public void CidDirectory_BadJsonDoesNotThrow()
+        {
+            var done = new System.Threading.ManualResetEventSlim();
+            var dir = new CidDirectory(() => Feed("<html>not json</html>"));
+            dir.Refreshed += () => done.Set();
+            Assert.Null(dir.Find("KAL228"));
+            Assert.True(done.Wait(5000));
+            Assert.Null(dir.Find("KAL228"));
+        }
+
+        [Fact]
+        public void WallopForm_ShowsACidThatArrivesAfterTheFormOpens()
+        {
+            var release = new System.Threading.ManualResetEventSlim();
+            var dir = new CidDirectory(() => { release.Wait(5000); return Feed(FeedJson); });
+            var refreshed = new System.Threading.ManualResetEventSlim();
+            dir.Refreshed += () => refreshed.Set();
+
+            using (var form = new WallopForm(new WallopRecord { Callsign = "KAL228" }, null, null, dir))
+            {
+                var info = form.Controls.Find("flightInfo", true)[0];
+                Assert.DoesNotContain("CID", info.Text);
+
+                var handle = form.Handle; // The window exists, so the feed result can reach it.
+                release.Set();
+                Assert.True(refreshed.Wait(5000));
+                for (int i = 0; i < 50 && !info.Text.Contains("CID"); i++)
+                {
+                    Application.DoEvents();
+                    System.Threading.Thread.Sleep(20);
+                }
+
+                Assert.Contains("CID 1873553", info.Text);
+                form.SelectReason("B3_NO_RESPONSE");
+                Assert.Contains("CID 1873553", form.Controls.Find("preview", true).Length > 0 ? form.Controls.Find("preview", true)[0].Text : string.Empty);
+            }
+        }
+
         [Fact]
         public void SentWallop_MarksPendingRecordAsSent()
         {

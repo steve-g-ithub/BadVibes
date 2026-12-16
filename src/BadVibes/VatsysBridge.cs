@@ -49,7 +49,6 @@ namespace BadVibes
             return new PilotInfo
             {
                 Callsign = pilot.Callsign,
-                Cid = pilot.ID,
                 Name = pilot.RealName,
                 AircraftType = fdr?.AircraftType ?? pilot.AircraftType,
                 Departure = fdr?.DepAirport,

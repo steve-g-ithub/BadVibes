@@ -37,7 +37,7 @@ namespace BadVibes
             _store.Load();
 
             UseProfileLook();
-            _controller = new BadVibesController(_store, _settings, new VatsysBridge());
+            _controller = new BadVibesController(_store, _settings, new VatsysBridge(), cids: _settings.LookUpCid ? new CidDirectory() : null);
             AddMenuItems();
             AddHotkey();
             CheckProfileItems(folder);

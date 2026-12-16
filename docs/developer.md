@@ -52,6 +52,7 @@ The tool shows windows on the screen for about 20 seconds. It posts key messages
 | Private messages in and out | `Network.PrivateMessagesChanged` | Yes |
 | Contact me times | A sent private message that starts with "Please contact me on " (the vatSys 0.4 **Contact Me** text) | The text is not a public API |
 | Pilot data for a typed callsign | `Network.GetOnlinePilots`, `FDP2.GetFDRs` | Yes |
+| Pilot CID | Not from vatSys. `CidDirectory` in `BadVibes.Core` reads `https://data.vatsim.net/v3/vatsim-data.json` | Not applicable |
 | Sent wallop | `Network.SystemMessagesChanged` (message "(WALLOP) ...") | Yes |
 | Pilot disconnect | `Network.OnlinePilotsChanged` (`Removed`) | Yes |
 | Online supervisors | `Network.GetOnlineATCs`, `NetworkATC.Rating` | Yes |
@@ -62,7 +63,7 @@ The tool shows windows on the screen for about 20 seconds. It posts key messages
 | Put text in Supervisor Help | Text box `textField` in `vatsys.RequestHelpWindow` | **No** |
 | Put text in a private chat | Text box `messageBox` in `vatsys.ChatWindow` | **No** |
 
-The three items that are not in the plugin interface are in `VatsysBridge`. If one of them fails, BadVibes falls back to the clipboard and tells the controller. BadVibes never clicks **Send** and never sends a network message. Refer to the [Future roadmap](future-roadmap.md).
+The three items that are not in the plugin interface are in `VatsysBridge`. If one of them fails, BadVibes falls back to the clipboard and tells the controller. BadVibes never clicks **Send** and never sends a network message. The only web request is the CID read from the public VATSIM data feed, and the `LookUpCid` setting turns it off. Refer to the [Future roadmap](future-roadmap.md).
 
 ## Threads
 

@@ -32,14 +32,16 @@ namespace BadVibes.Core.UI
         private readonly WallopRecord _record;
         private readonly Func<string, PilotInfo> _findPilot;
         private readonly Func<string, IReadOnlyList<DateTime>> _contactMes;
+        private readonly CidDirectory _cids;
         private readonly Label _flightInfo;
         private WallopRecord _pilot; // _record with the pilot data for the callsign in the box.
 
-        public WallopForm(WallopRecord record, Func<string, PilotInfo> findPilot = null, Func<string, IReadOnlyList<DateTime>> contactMes = null)
+        public WallopForm(WallopRecord record, Func<string, PilotInfo> findPilot = null, Func<string, IReadOnlyList<DateTime>> contactMes = null, CidDirectory cids = null)
         {
             _record = record?.Clone() ?? new WallopRecord();
             _findPilot = findPilot;
             _contactMes = contactMes;
+            _cids = cids;
             _pilot = _record;
             Theme.ApplyForm(this, "BadVibes - Wallop");
 
@@ -161,7 +163,18 @@ namespace BadVibes.Core.UI
 
             ShowContactMes();
             OnReasonChanged();
-            Shown += (s, e) => FocusFirstEmptyField();
+            if (_cids != null)
+            {
+                FillCid();
+                _cids.Refreshed += OnCidsRefreshed;
+                FormClosed += (s, e) => _cids.Refreshed -= OnCidsRefreshed;
+            }
+
+            Shown += (s, e) =>
+            {
+                FillCid(); // A feed read that finished before the window existed has no one to tell.
+                FocusFirstEmptyField();
+            };
         }
 
         public WallopFormChoice Choice { get; private set; } = WallopFormChoice.Cancel;
@@ -264,6 +277,26 @@ namespace BadVibes.Core.UI
             if (hadTimes || _pilot.ContactMeUtc.Count > 0) _actions[ActionsTaken.ContactMeSent].Checked = _pilot.ContactMeUtc.Count > 0;
             ShowContactMes();
             UpdatePreview();
+            FillCid();
+        }
+
+        // vatSys does not know the CID, so it comes from the VATSIM data feed, which can arrive after the form opens.
+        private void FillCid()
+        {
+            if (_cids == null || !string.IsNullOrEmpty(_pilot.PilotCid)) return;
+            string callsign = MessageComposer.Clean(_callsign.Text).ToUpperInvariant();
+            string cid = _cids.Find(callsign);
+            if (cid == null) return;
+
+            _pilot.PilotCid = cid;
+            _flightInfo.Text = FlightInfoText(_pilot, callsign);
+            UpdatePreview();
+        }
+
+        private void OnCidsRefreshed()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            try { BeginInvoke((Action)FillCid); } catch (InvalidOperationException) { /* The form closed. */ }
         }
 
         // Times that vatSys sent are facts, so the box shows them and cannot be cleared.

@@ -24,6 +24,7 @@ If the file has an error, BadVibes uses the default settings and shows an error 
 | `NoteWhenPilotDisconnects` | `true` | `true`: BadVibes adds an update when the pilot of an open wallop disconnects. |
 | `KeepClosedDays` | `7` | The number of days that BadVibes keeps closed records in the log. BadVibes removes older closed records when vatSys starts. Open records stay until you close them. |
 | `PilotFeedbackUrl` | `"https://pilot-feedback.vatsim.net/"` | The page that **Pilot feedback** opens. Change it only if VATSIM moves the Pilot Feedback System. |
+| `LookUpCid` | `true` | `true`: BadVibes reads the CID of the pilot from the public VATSIM data feed (`https://data.vatsim.net/v3/vatsim-data.json`), because vatSys does not have it. This is one web request about every 30 seconds while the wallop form is open. The request has no callsign, CID or other data of yours in it. `false`: BadVibes makes no web request and the CID stays empty. |
 | `SupervisorCallsignSuffixes` | `["_SUP"]` | BadVibes knows that a callsign that ends with one of these is a supervisor. BadVibes also knows a callsign with the SUP or ADM rating as a supervisor. |
 
 ## Choose a hotkey

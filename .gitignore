@@ -8,3 +8,4 @@ TestResults/
 
 # Written by tools/ScreenshotRenderer on each run.
 docs/testing/offline-test-results.md
+dist/
