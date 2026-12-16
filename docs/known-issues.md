@@ -20,17 +20,21 @@ These issues were found in tests with vatSys 0.4.9305.35667, with no network con
 
 **Effect on BadVibes:** BadVibes is in **Windows** > **BadVibes**, the same as OzStrips and the VATPAC plugin. Refer to the [Future roadmap](future-roadmap.md).
 
-## Not tested on the live network
+## Testing on the live network
 
-Tested on the live network, 13 and 16 December 2026, connected as ATC. A connection as an observer is not tested. vatSys sends a **Contact Me** only for a valid ATC connection, so BadVibes is not expected to record contact me times for an observer.
+BadVibes has two kinds of test result. A function is either tested on the live VATSIM network, or tested offline only (unit tests, offline windows and a partial vatSys offline test).
 
-The tested functions are:
+The live tests were on 13 and 16 December 2026, connected as ATC. A connection as an observer is not tested. vatSys sends a **Contact Me** only for a valid ATC connection, so BadVibes is not expected to record contact me times for an observer.
 
-- the vatSys Supervisor Help window with the wallop text in it (0.1.0);
-- the detection of a sent contact me, and its time in the form (0.2.0);
-- the CID from the VATSIM data feed (0.2.0). The CID in the form matched the feed for the pilot that was tested. A pilot who has just connected has no CID until the feed lists them.
+### Tested on the live network
 
-These functions need the network, and are tested offline only:
+- The vatSys Supervisor Help window opens with the wallop text in it (0.1.0).
+- BadVibes detects a **Contact Me** that you sent, and shows its time in the form (0.2.0).
+- BadVibes reads the CID from the VATSIM data feed (0.2.0). The CID in the form matched the feed for the pilot that was tested. A pilot who has just connected has no CID until the feed lists them.
+
+### Tested offline only
+
+These functions need the network, and a live test is not done yet:
 
 - the detection of a sent wallop and of a sent summary;
 - the flight data for a callsign that you type;
