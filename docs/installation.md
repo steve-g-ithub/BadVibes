@@ -4,7 +4,7 @@
 
 - Close vatSys.
 - Make sure that you have vatSys 0.4. BadVibes was built against vatSys 0.4.9305.35667.
-- Get the files `BadVibes.dll` and `BadVibes.Core.dll`. Get them from the release zip file, or build them (refer to the [developer guide](developer.md)).
+- Download the latest release zip file from the [BadVibes releases page](https://github.com/steve-g-ithub/BadVibes/releases). Under **Assets**, select `BadVibes-<version>.zip`. It contains the files `BadVibes.dll` and `BadVibes.Core.dll`. To build the files yourself, refer to the [developer guide](developer.md).
 
 ## Unblock the zip file
 

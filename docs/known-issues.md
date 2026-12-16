@@ -22,7 +22,9 @@ These issues were found in tests with vatSys 0.4.9305.35667, with no network con
 
 ## Not tested on the live network
 
-Tested on the live network, 13 and 16 December 2026:
+Tested on the live network, 13 and 16 December 2026, connected as ATC. A connection as an observer is not tested. vatSys sends a **Contact Me** only for a valid ATC connection, so BadVibes is not expected to record contact me times for an observer.
+
+The tested functions are:
 
 - the vatSys Supervisor Help window with the wallop text in it (0.1.0);
 - the detection of a sent contact me, and its time in the form (0.2.0);
